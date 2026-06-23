@@ -10,6 +10,11 @@ import {
   streamBrowserStep,
   endSession as endSessionApi,
 } from "@/lib/api";
+import {
+  connectRealtime,
+  sendUserText,
+  type RealtimeConnection,
+} from "@/lib/realtime";
 
 import { BrowserFrame } from "@/components/BrowserFrame";
 import { Captions } from "@/components/Captions";
@@ -19,13 +24,48 @@ import { PromptPanel } from "@/components/PromptPanel";
 import { ReasoningStrip } from "@/components/ReasoningStrip";
 import { StepChecklist } from "@/components/StepChecklist";
 
+// Voice commands detected in the user transcript
+const VOICE_COMMANDS: Record<string, string> = {
+  "pause": "pause",
+  "stop": "pause",
+  "hold on": "pause",
+  "wait": "pause",
+  "repeat": "repeat",
+  "say that again": "repeat",
+  "again": "repeat",
+  "slower": "slower",
+  "slow down": "slower",
+  "let me try": "let_me_try",
+  "my turn": "let_me_try",
+  "show template": "show_template",
+  "template": "show_template",
+  "skip": "skip",
+  "next": "skip",
+};
+
+function detectVoiceCommand(text: string): string | null {
+  const lower = text.toLowerCase().trim();
+  // Look for an exact phrase match first
+  for (const [phrase, cmd] of Object.entries(VOICE_COMMANDS)) {
+    if (lower === phrase || lower.endsWith(` ${phrase}`) || lower.startsWith(`${phrase} `) || lower.includes(` ${phrase} `)) {
+      return cmd;
+    }
+  }
+  return null;
+}
+
 export default function StagePage() {
   const params = useParams<{ sessionId: string }>();
   const sessionId = params.sessionId;
 
   const store = useSessionStore();
   const [hydrated, setHydrated] = useState(false);
+  const [realtimeState, setRealtimeState] = useState<
+    "idle" | "connecting" | "connected" | "disconnected" | "error"
+  >("idle");
   const loopRunningRef = useRef(false);
+  const realtimeRef = useRef<RealtimeConnection | null>(null);
+  const lastAgentTextRef = useRef<string>("");
 
   // Hydrate session metadata once
   useEffect(() => {
@@ -52,19 +92,129 @@ export default function StagePage() {
     })();
     return () => {
       endSessionApi(sessionId).catch(() => {});
+      realtimeRef.current?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
 
-  // The run loop: kicks off the first action after hydration, then continues
-  // whenever the user provides input or a tool completes
+  // After hydration, try to connect Realtime. This is non-fatal — if it
+  // fails (e.g. running locally without a meeting) we fall back to the
+  // existing text-only run loop.
   useEffect(() => {
     if (!hydrated || !sessionId) return;
-    runLoop();
+    if (realtimeRef.current) return;
+
+    (async () => {
+      setRealtimeState("connecting");
+      try {
+        const conn = await connectRealtime(sessionId, "alloy", {
+          onConnectionStateChange: (s) => {
+            if (s === "connected") setRealtimeState("connected");
+            else if (s === "disconnected" || s === "failed" || s === "closed")
+              setRealtimeState("disconnected");
+          },
+          onAgentTranscript: (text, isFinal) => {
+            if (isFinal) {
+              if (text && text !== lastAgentTextRef.current) {
+                store.pushCaption("trainer", text);
+                lastAgentTextRef.current = text;
+              }
+            }
+          },
+          onUserTranscript: (text, isFinal) => {
+            if (!isFinal) return;
+            const cmd = detectVoiceCommand(text);
+            if (cmd) {
+              store.pushCaption("user", `[voice: ${cmd}]`);
+              if (cmd === "pause") {
+                store.setPaused(true);
+                store.pushCaption("system", "User paused the session");
+              } else if (cmd === "repeat") {
+                store.pushCaption(
+                  "system",
+                  `Repeat requested: ${lastAgentTextRef.current}`
+                );
+              } else if (cmd === "slower") {
+                store.pushCaption("system", "Slower pace requested");
+              } else if (cmd === "let_me_try") {
+                store.pushCaption(
+                  "system",
+                  "Hand-off to learner requested"
+                );
+              } else if (cmd === "show_template") {
+                store.pushCaption("system", "Template requested");
+              } else if (cmd === "skip") {
+                store.pushCaption("system", "Skip requested");
+              }
+              store.enqueueControl(cmd as any);
+            } else if (text) {
+              store.setPendingUtterance(text);
+              store.pushCaption("user", text);
+            }
+          },
+          onToolCall: async (name, args) => {
+            // Route planner tool calls through the backend
+            const sid = args.session_id || sessionId;
+            if (name === "next_action") {
+              const r = await fetch(`/api/sessions/${sid}/next-action`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(args),
+              });
+              return r.json();
+            }
+            if (name === "evaluate_result") {
+              const r = await fetch(`/api/sessions/${sid}/evaluate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(args),
+              });
+              return r.json();
+            }
+            if (name === "extract_intent") {
+              const r = await fetch("/api/planner/extract-intent", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(args),
+              });
+              return r.json();
+            }
+            if (name === "replan") {
+              const r = await fetch("/api/planner/replan", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(args),
+              });
+              return r.json();
+            }
+            if (name === "list_skills") {
+              const r = await fetch("/api/planner/skills");
+              return r.json();
+            }
+            return { error: `Unknown tool: ${name}` };
+          },
+          onError: (err) => {
+            store.pushCaption("system", `Realtime error: ${err.message}`);
+            setRealtimeState("error");
+          },
+        });
+        realtimeRef.current = conn;
+        // Stash data channel reference for the routeToolCall fallback
+        (conn as any).__dataChannel = conn.dataChannel;
+        store.pushCaption("system", "Voice channel connected (alloy)");
+      } catch (e: any) {
+        // Non-fatal — fall back to text-only run loop
+        store.pushCaption(
+          "system",
+          `Voice channel unavailable (${e.message}). Using text mode.`
+        );
+        setRealtimeState("disconnected");
+      }
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
 
-  // Watch for pending utterances from the input
+  // Watch for pending utterances from the input — drives the run loop
   useEffect(() => {
     if (!hydrated) return;
     if (store.busy) return;
@@ -74,6 +224,13 @@ export default function StagePage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.pendingUtterance, store.busy, store.paused, hydrated]);
+
+  // Drive the run loop on first hydration (no utterance needed)
+  useEffect(() => {
+    if (!hydrated || !sessionId) return;
+    runLoop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
   async function runLoop() {
     if (loopRunningRef.current) return;
@@ -85,13 +242,11 @@ export default function StagePage() {
       while (true) {
         if (store.paused) break;
 
-        // If there's a pending utterance OR no current action, fetch next
         const pending = store.pendingUtterance;
         if (pending) store.setPendingUtterance("");
 
         const utterance = pending || undefined;
         const lastResult = store.lastResult || undefined;
-
         if (lastResult) store.setLastResult(null);
 
         const action = await fetchNextAction(sessionId, utterance, lastResult);
@@ -105,12 +260,12 @@ export default function StagePage() {
 
         if (action.kind === "ask_user") {
           store.pushCaption("trainer", action.ask || "(no question text)");
-          break; // wait for user input
+          break;
         }
 
         if (action.kind === "narration_only") {
           store.pushCaption("trainer", action.speech || "(narration)");
-          break; // simple narration: wait for next tick
+          break;
         }
 
         if (action.kind === "browser_action") {
@@ -172,7 +327,7 @@ export default function StagePage() {
             browser_output: browserOutput,
             evaluation: evalResult,
           });
-          continue; // loop back for next action
+          continue;
         }
 
         if (action.kind === "browser_handoff") {
@@ -180,7 +335,7 @@ export default function StagePage() {
             "trainer",
             `${action.filler || "Your turn."} ${action.learner_task || ""}`
           );
-          break; // wait for user
+          break;
         }
 
         if (action.kind === "feedback") {
@@ -193,7 +348,6 @@ export default function StagePage() {
           break;
         }
 
-        // Unknown kind — break to avoid infinite loop
         break;
       }
     } catch (e: any) {
@@ -204,6 +358,24 @@ export default function StagePage() {
       loopRunningRef.current = false;
     }
   }
+
+  function sendTextToRealtime() {
+    const text = store.pendingUtterance.trim();
+    if (!text) return;
+    if (realtimeRef.current) {
+      sendUserText(realtimeRef.current.dataChannel, text);
+      store.setPendingUtterance("");
+    }
+  }
+
+  const realtimeIndicatorColor =
+    realtimeState === "connected"
+      ? "bg-emerald-400"
+      : realtimeState === "connecting"
+      ? "bg-amber-400 animate-pulse"
+      : realtimeState === "error"
+      ? "bg-rose-400"
+      : "bg-muted-500";
 
   return (
     <div className="h-screen flex flex-col">
@@ -225,6 +397,12 @@ export default function StagePage() {
           </span>
         </div>
         <div className="flex items-center gap-3 text-xs">
+          <span className="flex items-center gap-1.5" title={`Voice channel: ${realtimeState}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${realtimeIndicatorColor}`} />
+            <span className="text-muted-400">
+              {realtimeState === "connected" ? "Voice on" : realtimeState}
+            </span>
+          </span>
           <span className="text-muted-500">
             Skill:{" "}
             <span className="font-mono text-slate-300">
@@ -246,7 +424,6 @@ export default function StagePage() {
 
       {/* 3-column stage */}
       <div className="flex-1 grid grid-cols-12 gap-4 p-4 overflow-hidden">
-        {/* Left: workflow + reasoning */}
         <aside className="col-span-3 flex flex-col gap-4 overflow-y-auto scrollbar-thin">
           <StepChecklist
             skillId={store.skillId}
@@ -256,7 +433,6 @@ export default function StagePage() {
           <FillerPill text={store.fillerText} principle={store.fillerPrinciple} />
         </aside>
 
-        {/* Center: browser */}
         <main className="col-span-6 overflow-hidden">
           <BrowserFrame
             liveUrl={store.browserLiveUrl}
@@ -266,13 +442,12 @@ export default function StagePage() {
           />
         </main>
 
-        {/* Right: prompt panel + controls + captions */}
         <aside className="col-span-3 flex flex-col gap-4 overflow-y-auto scrollbar-thin">
           <PromptPanel
             task={store.currentAction?.task || null}
             expectedOutput={store.currentAction?.expected_output || null}
           />
-          <ControlBar />
+          <ControlBar onSendVoice={sendTextToRealtime} />
           <Captions />
         </aside>
       </div>

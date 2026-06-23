@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import get_settings
 from planner import router as planner_router
-from realtime import get_realtime_manager
+from realtime import get_realtime_manager, router as realtime_router
 from session import router as session_router
 
 
@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
 
     app.include_router(planner_router)
     app.include_router(session_router)
+    app.include_router(realtime_router)
 
     @app.get("/")
     async def root() -> dict:

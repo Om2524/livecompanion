@@ -31,6 +31,17 @@ class Settings(BaseSettings):
     backend_port: int = 8000
     frontend_url: str = "http://localhost:3000"
 
+    # Recall.ai
+    recall_base_url: str = "https://ap-northeast-1.recall.ai"
+
+    # Public URL where the Trainer Stage is reachable from outside.
+    # In dev this is the ngrok / cloudflare / vercel URL of the frontend.
+    # Used as the output_media.camera.config.url when creating Recall bots.
+    public_trainer_stage_url: str = ""
+
+    # Bot name shown in meeting participant list
+    bot_name: str = "Live Companion — AI Trainer"
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

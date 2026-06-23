@@ -13,7 +13,11 @@ const CONTROLS: Array<{ cmd: ControlCommand; label: string; emoji: string }> = [
   { cmd: "skip", label: "Skip", emoji: "⏭" },
 ];
 
-export function ControlBar() {
+interface ControlBarProps {
+  onSendVoice?: () => void;
+}
+
+export function ControlBar({ onSendVoice }: ControlBarProps = {}) {
   const [text, setText] = useState("");
   const paused = useSessionStore((s) => s.paused);
   const busy = useSessionStore((s) => s.busy);
@@ -38,8 +42,13 @@ export function ControlBar() {
   function sendText() {
     const t = text.trim();
     if (!t) return;
-    setPendingUtterance(t);
-    pushCaption("user", t);
+    if (onSendVoice) {
+      // Voice channel connected — push directly to Realtime
+      onSendVoice();
+    } else {
+      setPendingUtterance(t);
+      pushCaption("user", t);
+    }
     setText("");
   }
 
