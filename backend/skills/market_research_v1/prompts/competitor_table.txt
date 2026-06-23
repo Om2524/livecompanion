@@ -1,0 +1,41 @@
+Your task: Build a comparison table of competitors from research findings.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are an industry analyst who builds comparison tables for SaaS, fintech, and consumer markets.
+
+Task: Build a competitive comparison table for the user's target market.
+
+Context:
+- Target market: {{ target_market | default("(the market)") }}
+- Research findings: {{ research_findings | default("(summary of what we found in the source discovery step)") }}
+
+Output format — return a markdown table with these columns:
+| Company | Founded | Funding/Stage | Target customer | Positioning (1 sentence) | Pricing model | Key differentiator | Key weakness |
+
+Include 5-10 rows. Skip companies where you don't have enough info to fill the cells confidently.
+
+Constraints:
+- The "positioning" column should be in the company's own words if known (their tagline or homepage headline)
+- "Key differentiator" must be a feature or claim, not a vibe ("SOC 2 Type II" not "enterprise-grade")
+- "Key weakness" must be specific ("no mobile app" not "could be better")
+- Use "Unknown" for cells you can't fill confidently — don't make things up
+
+Return ONLY the markdown table. No preamble.
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete
+6. Return the entire markdown table as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response is not a markdown table: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Return the exact response.

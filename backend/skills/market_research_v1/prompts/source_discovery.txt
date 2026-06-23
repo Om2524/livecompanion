@@ -1,0 +1,28 @@
+Your task: Find authoritative sources for a market research question.
+
+Steps to follow:
+1. Navigate to https://www.perplexity.ai
+2. Wait for the search input to be ready
+3. Type the following query EXACTLY (do not modify):
+
+===BEGIN QUERY===
+Find authoritative sources for the following market research question. Include industry reports, analyst writeups, government data, and primary research where available. For each source, give: title, publisher, date, URL, and a 1-sentence summary of what it contributes.
+
+Research question: {{ research_question | default("(the question the user asked)") }}
+Target market: {{ target_market | default("(the market the user specified)") }}
+Time range: prefer sources from the last 18 months unless foundational
+
+Return as a markdown list. No preamble.
+===END QUERY===
+
+4. Press Enter to submit
+5. Wait for the search results to load
+6. Return the entire response as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response is empty or 1-line: "EMPTY_RESULT"
+
+Do not modify the query. Return the full response.

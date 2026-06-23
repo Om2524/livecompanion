@@ -1,0 +1,44 @@
+Your task: Extract non-obvious insights from a competitor comparison table.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com (a new conversation or continue)
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are a strategy consultant who extracts insights from competitive data.
+
+Task: Read the competitor table below and extract 3-5 non-obvious insights.
+
+Context — the competitor table:
+{{ competitor_table | default("(the table from the previous step)") }}
+
+Context — what makes an insight "non-obvious": it should be something a casual reader of each company's homepage would NOT see. Patterns across the table. Gaps in the market. Pricing anomalies. Customer segments that are over- or underserved.
+
+Output format — return exactly this structure:
+[Insight 1] — A bold claim about the market. — Evidence from the table: <which 2-3 rows support it>.
+[Insight 2] — ...
+[Insight 3] — ...
+[Insight 4] — ...
+[Insight 5] — ...
+
+Constraints:
+- Each insight must be falsifiable (you could prove it wrong with more data)
+- Avoid platitudes ("the market is competitive", "there's a lot of innovation")
+- Each insight must cite the specific rows that support it
+- Aim for insights that change a decision the user would make
+
+Return ONLY the insights in the format above. No preamble.
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete
+6. Return the entire response as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response doesn't have 3-5 insights: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Return the exact response.

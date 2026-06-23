@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-bg-900 text-slate-100 font-sans antialiased;
+  }
+  html,
+  body,
+  #__next {
+    height: 100%;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply bg-bg-800 border border-bg-600 rounded-xl;
+  }
+  .panel-header {
+    @apply px-4 py-2.5 border-b border-bg-600 text-xs font-semibold uppercase tracking-wider text-muted-400;
+  }
+  .panel-body {
+    @apply p-4;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+  .pill-goal {
+    @apply pill bg-emerald-500/15 text-emerald-300 border border-emerald-500/30;
+  }
+  .pill-choice {
+    @apply pill bg-sky-500/15 text-sky-300 border border-sky-500/30;
+  }
+  .pill-principle {
+    @apply pill bg-violet-500/15 text-violet-300 border border-violet-500/30;
+  }
+  .pill-action {
+    @apply pill bg-amber-500/15 text-amber-300 border border-amber-500/30;
+  }
+  .pill-checkpoint {
+    @apply pill bg-rose-500/15 text-rose-300 border border-rose-500/30;
+  }
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-accent-500 text-white hover:bg-accent-400;
+  }
+  .btn-ghost {
+    @apply btn text-muted-400 hover:text-slate-100 hover:bg-bg-700;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "failure_modes": [
+    {
+      "id": "vague_request",
+      "trigger": "user says 'write me a deck' or 'make slides' without audience, stage, or topic",
+      "recovery": "Ask 1-2 diagnostic questions (audience, stage) before drafting. Do NOT proceed with placeholders."
+    },
+    {
+      "id": "format_mismatch",
+      "trigger": "ChatGPT returns prose instead of a markdown table, or returns fewer rows than requested",
+      "recovery": "Retry once with refined prompt that says: 'IMPORTANT: Return exactly as a markdown table with N rows. Do not add commentary.' If still wrong, accept the response but narrate the issue and ask the learner to spot it (this is itself a teaching moment)."
+    },
+    {
+      "id": "buzzword_slides",
+      "trigger": "Slides contain buzzwords (synergy, leverage, disrupt, revolutionize, paradigm, ecosystem)",
+      "recovery": "Highlight one buzzword slide as the teachable moment. Show the learner how to rewrite it concretely. Do NOT accept and move on."
+    },
+    {
+      "id": "no_specific_ask",
+      "trigger": "Final slide lacks a specific dollar amount or milestone",
+      "recovery": "Treat as a hard failure. Ask the user for the amount and milestone, then regenerate slide 12."
+    },
+    {
+      "id": "captcha_wall",
+      "trigger": "BrowserUse reports CAPTCHA_DETECTED",
+      "recovery": "Hand off to learner. Say: 'I'm seeing a verification screen. Please click through and tell me when you're done.' Then wait for user confirmation before retrying."
+    },
+    {
+      "id": "login_wall",
+      "trigger": "BrowserUse reports LOGIN_REQUIRED",
+      "recovery": "Stop. Ask learner if they want to log in or switch tools. If they decline, fall back to Perplexity (no login required)."
+    },
+    {
+      "id": "user_silent",
+      "trigger": "No user response for 60 seconds during a user_tries step",
+      "recovery": "Soft prompt: 'Take your time. Want me to give you a starter prompt to riff on, or would you rather I show you one example first?'"
+    },
+    {
+      "id": "user_off_topic",
+      "trigger": "User asks something unrelated to the deck workflow (e.g. 'what's the weather')",
+      "recovery": "Answer briefly (1 sentence), then redirect: 'Let me get back to slide X so we finish the deck before time runs out.'"
+    }
+  ]
+}

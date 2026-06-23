@@ -1,0 +1,84 @@
+{
+  "skill_id": "market_research_v1",
+  "version": "0.1.0",
+  "trigger": {
+    "user_intent_matches": [
+      "market research",
+      "competitive analysis",
+      "competitor research",
+      "research the market",
+      "find me info about the market",
+      "research memo",
+      "analyze competitors",
+      "compare companies"
+    ],
+    "prerequisites": ["user has a research question or target market"]
+  },
+  "entry_step": "frame_question",
+  "failure_modes_inline": true,
+  "steps": {
+    "frame_question": {
+      "id": "frame_question",
+      "phase": "diagnose",
+      "mode": "trainer_demonstrates",
+      "kind": "ask_user",
+      "description": "Get the research question. Push back if it's too broad ('tell me about AI')."
+    },
+    "explain_pipeline": {
+      "id": "explain_pipeline",
+      "phase": "explain",
+      "mode": "trainer_demonstrates",
+      "kind": "narration_only",
+      "description": "Install the pipeline: framing → sources → comparison → insights → memo."
+    },
+    "discover_sources": {
+      "id": "discover_sources",
+      "phase": "demonstrate",
+      "mode": "trainer_demonstrates",
+      "kind": "browser_action",
+      "description": "Use Perplexity to find authoritative sources on the question."
+    },
+    "build_competitor_table": {
+      "id": "build_competitor_table",
+      "phase": "demonstrate",
+      "mode": "trainer_demonstrates",
+      "kind": "browser_action",
+      "description": "Use ChatGPT to synthesize findings into a comparison table."
+    },
+    "extract_insights": {
+      "id": "extract_insights",
+      "phase": "demonstrate",
+      "mode": "trainer_demonstrates",
+      "kind": "browser_action",
+      "description": "Use ChatGPT to extract 3-5 non-obvious insights from the table."
+    },
+    "user_synthesizes": {
+      "id": "user_synthesizes",
+      "phase": "user_tries",
+      "mode": "user_tries",
+      "kind": "browser_handoff",
+      "description": "Learner writes the prompt that turns the insights into a 1-page memo."
+    },
+    "trainer_corrects": {
+      "id": "trainer_corrects",
+      "phase": "correct",
+      "mode": "trainer_corrects",
+      "kind": "feedback",
+      "description": "Evaluate the learner's memo prompt against RTCO criteria."
+    },
+    "show_strong_memo_prompt": {
+      "id": "show_strong_memo_prompt",
+      "phase": "correct",
+      "mode": "trainer_demonstrates",
+      "kind": "narration_only",
+      "description": "If learner's prompt was weak, walk through what a strong version looks like."
+    },
+    "summarize_session": {
+      "id": "summarize_session",
+      "phase": "summarize",
+      "mode": "trainer_demonstrates",
+      "kind": "narration_only",
+      "description": "Recap the 3 things to remember from this session."
+    }
+  }
+}

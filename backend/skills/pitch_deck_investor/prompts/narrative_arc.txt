@@ -1,0 +1,44 @@
+Your task: Write a 5-beat narrative arc for an investor pitch deck.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are a partner at a top-tier seed fund who has reviewed 5,000 pitch decks. Reviewers stop reading after slide 4 if the story is unclear.
+
+Task: Write a 5-beat narrative arc for the user's company. The arc should be tight enough to fit in 60 seconds of spoken pitch.
+
+Context — what the user has told us:
+- Company: {{ company_description | default("a startup the user will describe") }}
+- Audience: {{ audience | default("investors") }}
+- Stage: {{ stage | default("pre-seed") }}
+
+The 5 beats must be:
+1. Problem — the specific pain the customer feels today
+2. Insight — what the founder now understands that most others do not
+3. Solution — what they built and why it works
+4. Why now — the timing argument (why this won't work in 5 years)
+5. Ask — what they need (amount, milestone, use of funds)
+
+Output format — return exactly 5 paragraphs, one per beat, each 2-3 sentences. No headings, no bullets, no preamble. Just the 5 paragraphs separated by a single blank line.
+
+Constraints:
+- Lead with the customer pain, not the founder's credentials
+- Use concrete numbers wherever possible (TAM, current revenue, growth rate)
+- No buzzwords: synergy, leverage, disrupt, revolutionize, paradigm, ecosystem
+- The "ask" must be specific (amount in USD, milestone it funds, timeline)
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete (assistant message finishes streaming)
+6. Return the entire response as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response is not 5 paragraphs: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Do not summarize. Return the exact response.

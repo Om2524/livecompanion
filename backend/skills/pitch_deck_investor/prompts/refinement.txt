@@ -1,0 +1,42 @@
+Your task: Help the user write a refinement prompt for a specific slide.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com (new conversation)
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are a YC partner reviewing a pitch deck slide-by-slide.
+
+Task: Review and refine slide {{ selected_slide_index | default("3") }} of the deck outline below. The user said this slide feels weakest.
+
+Context — the deck outline:
+{{ slide_outline | default("(the 12-slide outline)") }}
+
+Context — the user's concern:
+{{ user_concern | default("(whatever the user said was wrong with the slide)") }}
+
+Output format — return exactly 3 sections separated by --- :
+[What's weak] — 1 paragraph explaining the specific weakness in plain language
+[Refined slide] — the same slide re-written as a markdown table row in the same format as the outline: | # | Title | 3 bullets | Speaker note | Visual direction |
+[Why this is stronger] — 1 paragraph explaining the RTCO principle at work (Role, Task, Context, Output — be specific)
+
+Constraints:
+- Be honest. If the slide is fine as-is, say so and explain why.
+- The refined slide must have a specific, falsifiable claim (no "improves UX")
+- The visual direction must be implementable by a designer without questions
+
+Return ONLY the 3 sections. No preamble.
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete
+6. Return the entire response as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response doesn't have 3 sections: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Do not summarize. Return the exact response.

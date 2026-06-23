@@ -1,0 +1,106 @@
+{
+  "skill_id": "pitch_deck_investor",
+  "version": "0.1.0",
+  "trigger": {
+    "user_intent_matches": [
+      "pitch deck",
+      "investor deck",
+      "fundraising deck",
+      "deck for vcs",
+      "raise money deck",
+      "presentation for investors",
+      "investor presentation"
+    ],
+    "prerequisites": ["user has a startup or product"]
+  },
+  "entry_step": "diagnose_audience",
+  "failure_modes_inline": true,
+  "steps": {
+    "diagnose_audience": {
+      "id": "diagnose_audience",
+      "phase": "diagnose",
+      "mode": "trainer_demonstrates",
+      "kind": "ask_user",
+      "description": "Ask the user who the deck is for and what stage the company is at.",
+      "collects": {
+        "audience": "Who the deck is for (e.g. Series A VCs, angels, customers)",
+        "stage": "Company stage (e.g. pre-seed, seed, Series A)",
+        "company_description": "What the company does, in 1-2 sentences"
+      }
+    },
+    "explain_mental_model": {
+      "id": "explain_mental_model",
+      "phase": "explain",
+      "mode": "trainer_demonstrates",
+      "kind": "narration_only",
+      "description": "Install the audience → decision → story → evidence → ask mental model before touching any tool."
+    },
+    "draft_narrative_arc": {
+      "id": "draft_narrative_arc",
+      "phase": "demonstrate",
+      "mode": "trainer_demonstrates",
+      "kind": "browser_action",
+      "description": "Open ChatGPT and ask it to draft a 5-beat narrative arc using the narrative_arc prompt template."
+    },
+    "draft_slide_outline": {
+      "id": "draft_slide_outline",
+      "phase": "demonstrate",
+      "mode": "trainer_demonstrates",
+      "kind": "browser_action",
+      "description": "Ask ChatGPT to convert the narrative arc into a 12-slide markdown table."
+    },
+    "ask_which_to_refine": {
+      "id": "ask_which_to_refine",
+      "phase": "ask",
+      "mode": "trainer_demonstrates",
+      "kind": "ask_user",
+      "description": "Ask the learner which slide feels weakest so they take ownership of the refinement.",
+      "collects": {
+        "selected_slide_index": "Which slide the user wants to refine (number 1-12)",
+        "user_concern": "What feels weak about that slide, in the user's words"
+      }
+    },
+    "draft_visual_direction": {
+      "id": "draft_visual_direction",
+      "phase": "demonstrate",
+      "mode": "trainer_demonstrates",
+      "kind": "browser_action",
+      "description": "Generate visual direction per slide using the visual_direction prompt template (only if user wants slides-into-designs step)."
+    },
+    "user_refines_slide": {
+      "id": "user_refines_slide",
+      "phase": "user_tries",
+      "mode": "user_tries",
+      "kind": "browser_handoff",
+      "description": "Hand the browser to the learner so they can write a refinement prompt for the weakest slide."
+    },
+    "trainer_corrects": {
+      "id": "trainer_corrects",
+      "phase": "correct",
+      "mode": "trainer_corrects",
+      "kind": "feedback",
+      "description": "Evaluate the learner's prompt against RTCO criteria and give targeted feedback."
+    },
+    "show_strong_example": {
+      "id": "show_strong_example",
+      "phase": "correct",
+      "mode": "trainer_demonstrates",
+      "kind": "narration_only",
+      "description": "If the learner's prompt was weak, walk through what a strong version looks like and why."
+    },
+    "deliver_template": {
+      "id": "deliver_template",
+      "phase": "summarize",
+      "mode": "trainer_demonstrates",
+      "kind": "deliver_artifact",
+      "description": "Give the learner the reusable refinement prompt template."
+    },
+    "summarize_session": {
+      "id": "summarize_session",
+      "phase": "summarize",
+      "mode": "trainer_demonstrates",
+      "kind": "narration_only",
+      "description": "Recap the 3 things to remember from this session."
+    }
+  }
+}

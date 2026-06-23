@@ -1,0 +1,39 @@
+{
+  "failure_modes": [
+    {
+      "id": "vague_question",
+      "trigger": "User says 'tell me about AI' or 'research tech' (too broad)",
+      "recovery": "Push back: 'That's a research project, not a research question. What's the specific decision this research should inform? What's the market you care about?'"
+    },
+    {
+      "id": "perplexity_no_results",
+      "trigger": "Perplexity returns empty or off-topic results",
+      "recovery": "Refine the query with more specific terms and a narrower time range. If still empty, try Google search as a fallback."
+    },
+    {
+      "id": "table_hallucinated_rows",
+      "trigger": "ChatGPT invents companies or rows that aren't in the research findings",
+      "recovery": "Reject and retry with stricter prompt: 'Use ONLY the research findings provided. If a company is not mentioned, do not include it.'"
+    },
+    {
+      "id": "insights_are_platitudes",
+      "trigger": "Insights sound like 'the market is competitive' or 'innovation is important'",
+      "recovery": "Reject and retry. Show the learner what a non-obvious insight looks like by highlighting one specific row pattern from the table."
+    },
+    {
+      "id": "memo_too_long",
+      "trigger": "Memo exceeds 500 words",
+      "recovery": "Reject. Remind the learner: 'Executives have 3 minutes. Cut by half. The TL;DR is the memo — the rest is evidence.'"
+    },
+    {
+      "id": "captcha_wall",
+      "trigger": "BrowserUse reports CAPTCHA_DETECTED",
+      "recovery": "Hand off to learner: 'I'm seeing a verification screen. Please click through and tell me when you're done.'"
+    },
+    {
+      "id": "login_wall",
+      "trigger": "BrowserUse reports LOGIN_REQUIRED",
+      "recovery": "Switch to a tool that doesn't require login (Perplexity, Gemini) and continue."
+    }
+  ]
+}

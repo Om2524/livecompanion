@@ -1,0 +1,41 @@
+Your task: Help the user write a research memo prompt.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com (new conversation)
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are an editor coaching a writer on memo structure.
+
+Task: Review the user's memo prompt below. Tell them what is missing from an RTCO perspective (Role, Task, Context, Output) and suggest 1 specific improvement.
+
+Context — the user's prompt:
+{{ user_prompt | default("(the prompt the user wrote to generate a research memo)") }}
+
+Context — the insights they have to work with:
+{{ insights | default("(the 3-5 insights)") }}
+
+Output format — return exactly 3 sections:
+[What's missing] — 1 sentence per RTCO component, naming which are missing or weak.
+[Suggested fix] — 1 sentence giving the single highest-leverage change to make.
+[Example rewrite] — the user's prompt rewritten with the fix applied.
+
+Constraints:
+- Be concise. This is feedback, not a lecture.
+- The example rewrite should be 1-2 sentences longer than the original, not 10x longer.
+
+Return ONLY the 3 sections.
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete
+6. Return the entire response as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response doesn't have 3 sections: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Return the exact response.

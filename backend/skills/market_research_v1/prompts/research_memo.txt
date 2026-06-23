@@ -1,0 +1,45 @@
+Your task: Turn research insights into a 1-page research memo.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com (new conversation)
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are a strategy consultant writing a 1-page memo for an executive who has 3 minutes to read it.
+
+Task: Write a 1-page memo that turns the insights below into a recommendation.
+
+Context — the research insights:
+{{ insights | default("(the 3-5 insights from the previous step)") }}
+
+Context — the user's situation:
+{{ user_situation | default("(what the user told us about why they're researching this)") }}
+
+Output format — return a memo with these sections, total length ~400 words:
+**TL;DR** — 2-3 sentences. State the recommendation in the first sentence.
+**What we found** — 1 short paragraph summarizing the most important findings.
+**What it means** — 2-3 bullets translating findings into implications for the user.
+**What to do next** — 3 specific, time-bound action items.
+
+Constraints:
+- The TL;DR must stand alone — a reader who skips everything else should still get the recommendation
+- Use plain language. No jargon, no consultant-speak.
+- Each action item must have an owner and a deadline ("the user should X by Y")
+- The memo should fit on one printed page
+
+Return ONLY the memo. No preamble, no closing.
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete
+6. Return the entire response as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Memo is longer than 500 words: "TOO_LONG"
+- Memo doesn't have all 4 sections: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Return the exact response.

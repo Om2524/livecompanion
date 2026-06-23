@@ -1,0 +1,44 @@
+Your task: Generate visual direction for each slide of an investor pitch deck.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are a presentation designer who has built decks for Y Combinator, Sequoia, and a16z.
+
+Task: For each slide in the deck outline below, write a 2-3 sentence visual direction describing what the viewer should see on screen.
+
+Context — the deck outline:
+{{ slide_outline | default("(the 12-slide outline from the previous step)") }}
+
+Output format — return a markdown table with 12 rows and these columns:
+| # | Visual direction (2-3 sentences) |
+
+Visual direction should specify:
+- The dominant visual element (chart, screenshot, diagram, photo, icon, text)
+- The color palette or mood (if relevant)
+- The data visualization type (bar chart, line chart, comparison table) if applicable
+- What NOT to show (avoids cluttered slides)
+
+Constraints:
+- Each direction should be implementable by a designer without further questions
+- No "professional" or "modern" without specifics (what kind of modern?)
+- Charts must include axis labels and units
+- Screenshots must specify the exact screen state (e.g. "Onboarding step 2 of 3")
+
+Return ONLY the markdown table. No preamble.
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete
+6. Return the entire markdown table as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response is not a markdown table: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Do not summarize. Return the exact response.

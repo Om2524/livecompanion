@@ -1,0 +1,43 @@
+Your task: Convert a 5-beat narrative arc into a 12-slide deck outline.
+
+Steps to follow:
+1. Navigate to https://chatgpt.com (a new conversation is fine)
+2. Wait for the chat input to be ready
+3. Type the following prompt EXACTLY (do not modify):
+
+===BEGIN PROMPT===
+You are a partner at a top-tier seed fund who has reviewed 5,000 pitch decks.
+
+Task: Convert the narrative arc below into a 12-slide deck outline.
+
+Context — the narrative arc we agreed on:
+{{ narrative_arc | default("(the narrative arc from the previous step)") }}
+
+Audience: {{ audience | default("investors") }}
+Company stage: {{ stage | default("pre-seed") }}
+
+Output format — return a markdown table with exactly 12 rows and these columns:
+| # | Title (max 8 words) | 3 bullets (max 12 words each) | Speaker note (1-2 sentences) | Visual direction (1 sentence) |
+
+Constraints:
+- Slide 1 must lead with the problem, not the company intro
+- Slide 12 must contain the specific ask (amount, use of funds, milestone)
+- No buzzwords in any slide: synergy, leverage, disrupt, revolutionize, paradigm, ecosystem
+- Each bullet must be a claim, not a vague aspiration ("Reduces onboarding time by 40%" not "Improves UX")
+- The visual direction column should describe what the viewer sees, not the speaker
+
+Return ONLY the markdown table. No preamble, no explanation, no closing remarks.
+===END PROMPT===
+
+4. Press Enter or click Send to submit
+5. Wait for the response to fully complete
+6. Return the entire markdown table as plain text
+
+If you encounter any of these, STOP and report:
+- CAPTCHA: "CAPTCHA_DETECTED"
+- Login required: "LOGIN_REQUIRED"
+- Site is down: "SITE_UNAVAILABLE"
+- Response is not a markdown table: "FORMAT_MISMATCH"
+- Response has fewer than 12 rows: "FORMAT_MISMATCH"
+
+Do not modify the prompt. Do not summarize. Return the exact response.
